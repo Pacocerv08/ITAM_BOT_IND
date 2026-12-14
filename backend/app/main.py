@@ -34,3 +34,6 @@ def health() -> dict:
 
 from app.routers import chat  # noqa: E402
 app.include_router(chat.router)
+
+from app.routers import menu  # noqa: E402
+app.include_router(menu.router)
