@@ -3,7 +3,7 @@
 > Dueño: @davidlem548-jpg · Rama: `docs/arquitectura` · Revisa: @Pacocerv08
 
 ## Prototipo (lo que entregamos)
-<!-- Monolito modular en capas (Semana 4-5): Presentación (frontend) → API (routers) → Negocio (services) → Datos (menu.json / memoria) + servicio externo Anthropic API -->
+<!-- App Lovable (React) + Lovable Cloud (Supabase: items, orders) + API FastAPI en Render con el agente + Anthropic API -->
 
 ## Arquitectura objetivo (producción)
 <!-- Microservicios + eventos (la que hicimos en noviembre): Bot/API Gateway, Menú, Pedidos, Pagos, Usuarios, Notificaciones, Cocina; bus de eventos (PedidoConfirmado, PedidoListo...) -->

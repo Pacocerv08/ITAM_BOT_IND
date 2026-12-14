@@ -24,14 +24,14 @@ git checkout main && git pull
 git checkout -b feat/mi-tarea
 # ...trabajo...
 git add ruta/al/archivo.py
-git commit -m "feat(menu): agrega endpoint GET /menu"
+git commit -m "endpoint para ver el menu"
 git push -u origin feat/mi-tarea
 # Abre el PR en GitHub, asigna revisor, y mergea con "Create a merge commit"
 ```
 
 ## Mensajes de commit
 
-`tipo(área): qué hace`, en presente. Los tipos son `feat`, `fix`, `docs`, `test`, `ci`, `refactor` y `chore`.
+Cortos, en español y en minúsculas, diciendo qué cambiaste en concreto: `filtro del menu por categoria`, `pruebas del calculo del total`. Sin prefijos tipo `feat:` y sin frases genéricas como "mejora la funcionalidad".
 
 ## Contratos entre módulos
 
