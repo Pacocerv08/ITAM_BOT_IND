@@ -26,3 +26,6 @@ def health() -> dict:
 # Cada integrante monta aquí su router cuando lo tenga listo, p. ej.:
 # from app.routers import menu
 # app.include_router(menu.router)
+
+from app.routers import chat  # noqa: E402
+app.include_router(chat.router)
