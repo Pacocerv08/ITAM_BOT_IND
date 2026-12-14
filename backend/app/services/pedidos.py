@@ -117,7 +117,9 @@ def crear_pedido(items: list[dict], nombre_cliente: str) -> dict:
     Regresa {"id": str, "nombre_cliente": str, "items": lines, "total": float, "estado": str}.
     """
     lines, total = _armar_lineas(items)
-    fila = _insert_order({"lines": lines, "total": total, "customer_name": nombre_cliente})
+    # En la base, orders.total es integer: 105.0 truena, 105 no (los precios son enteros)
+    total_bd = int(total) if total.is_integer() else total
+    fila = _insert_order({"lines": lines, "total": total_bd, "customer_name": nombre_cliente})
     return _a_pedido(fila)
 
 
