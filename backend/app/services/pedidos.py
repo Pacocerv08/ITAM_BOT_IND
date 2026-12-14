@@ -14,6 +14,8 @@ import os
 
 import httpx
 
+from app.services import menu
+
 ESTADOS = ("pendiente", "lista", "cancelada")  # los que maneja la vista Cocina de la app
 
 
@@ -57,6 +59,46 @@ def _fetch_order(order_id: int) -> dict | None:
     return filas[0] if filas else None
 
 
+def _armar_lineas(items: list[dict]) -> tuple[list[dict], float]:
+    """Valida los items contra el menú y arma `lines` (formato de la app) y el total.
+
+    Los precios SIEMPRE salen del menú, nunca de lo que mande el cliente o el modelo.
+    """
+    if not items:
+        raise ValueError("El pedido no tiene platillos")
+    lines = []
+    total = 0.0
+    for item in items:
+        platillo_id = item.get("platillo_id")
+        cantidad = item.get("cantidad")
+        if not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 1:
+            raise ValueError(f"Cantidad inválida para el platillo {platillo_id}: {cantidad}")
+        platillo = menu.obtener_platillo(platillo_id)
+        if platillo is None:
+            raise ValueError(f"No existe el platillo {platillo_id}")
+        if not platillo["disponible"]:
+            raise ValueError(f"{platillo['nombre']} no está disponible por ahora")
+        lines.append({
+            "item_id": int(platillo["id"]),
+            "name": platillo["nombre"],
+            "price": platillo["precio"],
+            "qty": cantidad,
+        })
+        total += platillo["precio"] * cantidad
+    return lines, round(total, 2)
+
+
+def _a_pedido(fila: dict) -> dict:
+    """Convierte una fila de `orders` al formato que usan el agente y la API."""
+    return {
+        "id": str(fila["id"]),
+        "nombre_cliente": fila.get("customer_name"),
+        "items": fila["lines"],
+        "total": float(fila["total"]),
+        "estado": fila["status"],
+    }
+
+
 def calcular_total(items: list[dict]) -> float:
     """Suma precio x cantidad usando los precios de menu.obtener_platillo.
 
@@ -64,7 +106,8 @@ def calcular_total(items: list[dict]) -> float:
     Lanza ValueError si items viene vacío, un platillo no existe, no está
     disponible o la cantidad es < 1. Redondea a 2 decimales.
     """
-    raise NotImplementedError
+    _, total = _armar_lineas(items)
+    return total
 
 
 def crear_pedido(items: list[dict], nombre_cliente: str) -> dict:
@@ -73,9 +116,16 @@ def crear_pedido(items: list[dict], nombre_cliente: str) -> dict:
     Inserta {"lines": [...], "total": float, "customer_name": nombre_cliente}.
     Regresa {"id": str, "nombre_cliente": str, "items": lines, "total": float, "estado": str}.
     """
-    raise NotImplementedError
+    lines, total = _armar_lineas(items)
+    fila = _insert_order({"lines": lines, "total": total, "customer_name": nombre_cliente})
+    return _a_pedido(fila)
 
 
 def obtener_pedido(pedido_id: str) -> dict | None:
     """Regresa el pedido con el mismo formato que crear_pedido, o None si no existe."""
-    raise NotImplementedError
+    try:
+        order_id = int(str(pedido_id).strip())
+    except ValueError:
+        return None  # un id que no es número no puede existir en `orders`
+    fila = _fetch_order(order_id)
+    return _a_pedido(fila) if fila else None
