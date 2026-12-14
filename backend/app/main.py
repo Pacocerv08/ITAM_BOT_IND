@@ -37,3 +37,6 @@ app.include_router(chat.router)
 
 from app.routers import menu  # noqa: E402
 app.include_router(menu.router)
+
+from app.routers import pedidos  # noqa: E402
+app.include_router(pedidos.router)
