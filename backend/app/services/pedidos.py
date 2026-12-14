@@ -2,7 +2,7 @@
 
 Escribe en la tabla `orders` de Lovable Cloud (Supabase), la MISMA que usa la app web.
 Así, un pedido hecho por el bot aparece en la vista Cocina de la app.
-Columnas: id (int), lines (jsonb), total (numeric), status (text),
+Columnas: id (int), lines (jsonb), total (integer: mandar 105, no 105.0), status (text),
 customer_name (text, puede ser null), created_at.
 `lines` es una lista de {"item_id": int, "name": str, "price": float, "qty": int}.
 
