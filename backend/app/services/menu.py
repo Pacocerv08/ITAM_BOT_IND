@@ -7,6 +7,10 @@ Config: SUPABASE_URL y SUPABASE_KEY del entorno (ver .env.example).
 Contrato: no cambies las firmas sin avisar, porque el agente y las pruebas las usan.
 """
 
+import os
+
+import httpx
+
 
 def _fetch_items() -> list[dict]:
     """Trae las filas crudas de `items`.
@@ -15,7 +19,17 @@ def _fetch_items() -> list[dict]:
     con headers {"apikey": KEY, "Authorization": f"Bearer {KEY}"}.
     Es la ÚNICA función de este módulo que toca la red: las pruebas la reemplazan.
     """
-    raise NotImplementedError
+    # Se leen aquí y no al importar, para que las pruebas no necesiten .env
+    url = os.environ["SUPABASE_URL"]
+    key = os.environ["SUPABASE_KEY"]
+    resp = httpx.get(
+        f"{url}/rest/v1/items",
+        params={"select": "*", "order": "id"},
+        headers={"apikey": key, "Authorization": f"Bearer {key}"},
+        timeout=10,
+    )
+    resp.raise_for_status()
+    return resp.json()
 
 
 def listar_menu(categoria: str | None = None) -> list[dict]:
