@@ -10,7 +10,17 @@ Config: SUPABASE_URL y SUPABASE_KEY del entorno (ver .env.example).
 Contrato: no cambies las firmas sin avisar, porque el agente y las pruebas las usan.
 """
 
+import os
+
+import httpx
+
 ESTADOS = ("pendiente", "lista", "cancelada")  # los que maneja la vista Cocina de la app
+
+
+def _headers() -> dict:
+    # Se lee aquí y no al importar, para que las pruebas no necesiten .env
+    key = os.environ["SUPABASE_KEY"]
+    return {"apikey": key, "Authorization": f"Bearer {key}"}
 
 
 def _insert_order(fila: dict) -> dict:
@@ -20,7 +30,14 @@ def _insert_order(fila: dict) -> dict:
     y "Prefer: return=representation". La respuesta es una lista: regresa [0].
     Toca la red: las pruebas la reemplazan.
     """
-    raise NotImplementedError
+    resp = httpx.post(
+        f"{os.environ['SUPABASE_URL']}/rest/v1/orders",
+        json=fila,
+        headers={**_headers(), "Prefer": "return=representation"},
+        timeout=10,
+    )
+    resp.raise_for_status()
+    return resp.json()[0]
 
 
 def _fetch_order(order_id: int) -> dict | None:
@@ -29,7 +46,15 @@ def _fetch_order(order_id: int) -> dict | None:
     GET {SUPABASE_URL}/rest/v1/orders?id=eq.{order_id}&select=*
     Toca la red: las pruebas la reemplazan.
     """
-    raise NotImplementedError
+    resp = httpx.get(
+        f"{os.environ['SUPABASE_URL']}/rest/v1/orders",
+        params={"id": f"eq.{order_id}", "select": "*"},
+        headers=_headers(),
+        timeout=10,
+    )
+    resp.raise_for_status()
+    filas = resp.json()
+    return filas[0] if filas else None
 
 
 def calcular_total(items: list[dict]) -> float:
