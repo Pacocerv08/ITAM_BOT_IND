@@ -150,7 +150,7 @@ Archivo: `docs/05-devops.md`.
 
 ---
 
-## 5. Integrante 4 (usuario pendiente): Producto, costos y arquitectura
+## 5. @davidlem548-jpg (David): Producto, costos y arquitectura
 
 ### PR 1 · rama `docs/usuarios-por-mes`
 Archivo: `docs/06-usuarios-por-mes.md`.
