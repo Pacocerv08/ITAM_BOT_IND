@@ -1,6 +1,6 @@
 # Arquitectura — 10 pts
 
-> Dueño: integrante 4 · Rama: `docs/arquitectura` · Revisa: @Pacocerv08
+> Dueño: @davidlem548-jpg · Rama: `docs/arquitectura` · Revisa: @Pacocerv08
 
 ## Prototipo (lo que entregamos)
 <!-- Monolito modular en capas (Semana 4-5): Presentación (frontend) → API (routers) → Negocio (services) → Datos (menu.json / memoria) + servicio externo Anthropic API -->

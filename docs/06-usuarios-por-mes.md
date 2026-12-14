@@ -1,6 +1,6 @@
 # Estimado de personas usándola por mes — 10 pts
 
-> Dueño: integrante 4 · Rama: `docs/usuarios-por-mes` · **Va antes que costos**
+> Dueño: @davidlem548-jpg · Rama: `docs/usuarios-por-mes` · **Va antes que costos**
 
 ## Supuestos (con fuente cada uno)
 <!-- población del campus (alumnos, profes, staff), % que compra en la cafetería, días hábiles al mes, % de adopción del bot (escenario pesimista / base / optimista) -->

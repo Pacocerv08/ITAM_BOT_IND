@@ -1,6 +1,6 @@
 # Costos de la aplicación — 20 pts
 
-> Dueño: integrante 4 · Rama: `docs/costos` · Depende de: `06-usuarios-por-mes.md`
+> Dueño: @davidlem548-jpg · Rama: `docs/costos` · Depende de: `06-usuarios-por-mes.md`
 
 ## 1. Costo de desarrollo (Plantilla de costos de la clase)
 
