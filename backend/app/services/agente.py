@@ -129,4 +129,49 @@ def responder(mensajes: list[dict]) -> dict:
     Regresa {"respuesta": str, "pedido": dict | None}. `pedido` trae el pedido
     creado en este turno, si hubo uno.
     """
-    raise NotImplementedError
+    client = get_client()
+    modelo = os.getenv("ANTHROPIC_MODEL", MODELO_DEFAULT)
+    historial = [{"role": m["role"], "content": m["content"]} for m in mensajes]
+    pedido_creado = None
+
+    for _ in range(MAX_VUELTAS):
+        resp = client.messages.create(
+            model=modelo,
+            max_tokens=MAX_TOKENS,
+            system=SYSTEM_PROMPT,
+            tools=TOOLS,
+            messages=historial,
+        )
+
+        if resp.stop_reason != "tool_use":
+            texto = "".join(b.text for b in resp.content if b.type == "text").strip()
+            return {"respuesta": texto, "pedido": pedido_creado}
+
+        # El modelo pidió una o más tools: las corremos y le regresamos los resultados.
+        historial.append({"role": "assistant", "content": resp.content})
+        resultados = []
+        for bloque in resp.content:
+            if bloque.type != "tool_use":
+                continue
+            try:
+                salida = _ejecutar_tool(bloque.name, bloque.input)
+                if bloque.name == "crear_pedido":
+                    pedido_creado = salida
+                resultados.append({
+                    "type": "tool_result",
+                    "tool_use_id": bloque.id,
+                    "content": json.dumps(salida, ensure_ascii=False),
+                })
+            except (ValueError, KeyError) as e:
+                resultados.append({
+                    "type": "tool_result",
+                    "tool_use_id": bloque.id,
+                    "content": str(e),
+                    "is_error": True,
+                })
+        historial.append({"role": "user", "content": resultados})
+
+    return {
+        "respuesta": "Perdón, me trabé armando tu pedido. ¿Me lo repites?",
+        "pedido": pedido_creado,
+    }
