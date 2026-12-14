@@ -1,6 +1,6 @@
 # ITAM Bot — Cafetería
 
-Bot con IA para pedir comida en la cafetería del ITAM. El usuario escribe lo que se le antoja en lenguaje natural ("algo rápido y barato antes de mi clase de las 11"), el agente (modelo de Anthropic) consulta el menú, arma el pedido, confirma el total y da seguimiento al estado.
+Bot con IA para pedir comida en la cafetería del ITAM, integrado en la app web de la cafetería (Lovable + Lovable Cloud). El usuario escribe lo que se le antoja en lenguaje natural ("algo rápido y barato antes de mi clase de las 11"), el agente (modelo de Anthropic) consulta el menú, arma el pedido, confirma el total y da seguimiento al estado.
 
 Proyecto final de **Ingeniería de Software — ITAM, otoño 2026**.
 
@@ -33,10 +33,9 @@ backend/
   app/
     main.py            # FastAPI: arranca la app y monta routers
     routers/           # Endpoints HTTP (menu, pedidos, chat)
-    services/          # Lógica de negocio (menu, pedidos, agente)
-    data/menu.json     # Menú de la cafetería
+    services/          # Lógica de negocio (menu, pedidos, agente). Menú y pedidos viven en Lovable Cloud
   tests/               # Pruebas con pytest
-frontend/              # Página web
+frontend/              # App web (hecha en Lovable): menú, carrito, cocina y chat con el bot
 docs/                  # Entregables escritos
 ```
 
