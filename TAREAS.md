@@ -37,7 +37,9 @@
 | Tabla | Columnas |
 |---|---|
 | `items` | `id` int, `name` text, `price` numeric, `kind` `'plato'` o `'bebida'`, `available` bool |
-| `orders` | `id` int, `lines` jsonb, `total` numeric, `status` `'pendiente'`, `'lista'` o `'cancelada'`, `customer_name` text (puede ser null), `created_at` |
+| `orders` | `id` int, `lines` jsonb, `total` **integer** (pesos enteros), `status` `'pendiente'`, `'lista'` o `'cancelada'`, `customer_name` text (puede ser null), `created_at` |
+
+> **Ojo, `orders.total` es `integer`, no `numeric`.** Si mandas `105.0` en el insert, Supabase responde 400 (`invalid input syntax for type integer: "105.0"`). Hay que mandar `105`. `crear_pedido` ya lo convierte (PR #6), y la salida de la API sigue siendo `float`. Si simulan la base en las pruebas, guarden `total` como entero para parecerse a la real.
 
 Cada elemento de `orders.lines` tiene la forma `{"item_id": int, "name": str, "price": float, "qty": int}`. Es el mismo formato que usa la app, y hay que respetarlo para que la vista Cocina lo muestre bien.
 
