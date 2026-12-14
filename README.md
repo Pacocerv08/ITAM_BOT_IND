@@ -1,0 +1,58 @@
+# ITAM Bot — Cafetería
+
+Bot con IA para pedir comida en la cafetería del ITAM. El usuario escribe lo que se le antoja en lenguaje natural ("algo rápido y barato antes de mi clase de las 11"), el agente (modelo de Anthropic) consulta el menú, arma el pedido, confirma el total y da seguimiento al estado.
+
+Proyecto final de **Ingeniería de Software — ITAM, otoño 2026**.
+
+## Equipo
+
+| Integrante | GitHub | Rol |
+|---|---|---|
+| Francisco Cervantes (Paco) | @Pacocerv08 | Tech lead · Agente IA · Frontend |
+| _(nombre)_ | @javiescal21 | Backend · Casos de uso |
+| _(nombre)_ | @Fedeexpress | QA · DevOps |
+| _(nombre)_ | _(usuario)_ | Producto · Costos · Arquitectura |
+
+## Entregables
+
+| Entregable | Puntos | Dónde |
+|---|---|---|
+| Casos de uso | 20 | [docs/01-casos-de-uso.md](docs/01-casos-de-uso.md) |
+| Arquitectura | 10 | [docs/02-arquitectura.md](docs/02-arquitectura.md) |
+| Costos (incluye IA) | 20 | [docs/03-costos.md](docs/03-costos.md) |
+| Definición de 3 pruebas | 10 | [docs/04-pruebas.md](docs/04-pruebas.md) · `backend/tests/` |
+| Prácticas de DevOps | 10 | [docs/05-devops.md](docs/05-devops.md) · `.github/workflows/` |
+| Usuarios estimados por mes | 10 | [docs/06-usuarios-por-mes.md](docs/06-usuarios-por-mes.md) |
+| Repositorio (3 commits y 3 PRs por integrante) | 10 | Este repo |
+| Creatividad | 10 | Agente con IA + web funcional |
+
+## Estructura
+
+```
+backend/
+  app/
+    main.py            # FastAPI: arranca la app y monta routers
+    routers/           # Endpoints HTTP (menu, pedidos, chat)
+    services/          # Lógica de negocio (menu, pedidos, agente)
+    data/menu.json     # Menú de la cafetería
+  tests/               # Pruebas con pytest
+frontend/              # Página web
+docs/                  # Entregables escritos
+```
+
+## Correr en local
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp ../.env.example ../.env   # y pon tu ANTHROPIC_API_KEY
+uvicorn app.main:app --reload
+```
+
+- API: http://localhost:8000/docs
+- Pruebas: `pytest` (desde `backend/`)
+
+## Cómo contribuir
+
+Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de tu primer PR. Las tareas de cada quien están en [TAREAS.md](TAREAS.md).
