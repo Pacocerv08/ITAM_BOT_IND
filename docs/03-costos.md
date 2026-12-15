@@ -170,12 +170,43 @@ Haiku 5.5 es **20 veces más barato** ($10.30 contra $205.92 USD al mes en el es
 El prompt del sistema y las tools (~1,100 tokens) son iguales en todas las llamadas. Con *prompt caching* esa parte se cobraría a $0.10 por MTok en lugar de $2 (lectura de caché de Sonnet 5.5), siempre que el prefijo alcance el mínimo cacheable del modelo. El costo por mensaje bajaría de $0.011 a unos **$0.0068 USD (−38 %)**: el escenario base pasaría de $205.92 a unos **$127.67 USD al mes**. No está implementado; es un cambio pequeño en `agente.py` (agregar `cache_control` a la llamada) para después de la entrega.
 
 ## 3. Infraestructura mensual
-<!-- hosting de la API y del front, dominio, base de datos -->
+
+Precios consultados el 14/12/2026, en USD.
+
+| Servicio | Para qué lo usamos | Plan free (prototipo) | Plan de pago (producción) | Fuente |
+|---|---|---|---|---|
+| **Lovable** | Construir, editar y publicar la app web (vistas Cliente y Cocina). Publicar la app no cuesta | Free: $0, 5 créditos de build al día (tope de 30 al mes) | **Pro: $25/mes** (100 créditos al mes). Lo necesitamos para seguir editando la app sin el tope diario | https://docs.lovable.dev/introduction/subscription-plans · https://docs.lovable.dev/introduction/plans-and-credits |
+| **Lovable Cloud** (Supabase) | Base de datos con las tablas `items` y `orders` | Incluido: 20 créditos de Cloud al mes en todos los planes | $0 extra: 2 tablas pequeñas y ~18,000 pedidos al mes en el optimista caben en el crédito incluido. Si se pasa, se descuenta de los créditos generales (≈ $0.25 por crédito en Pro). **Ojo:** si se acaban los créditos, las apps que usan Cloud se pausan | https://docs.lovable.dev/introduction/plans-and-credits |
+| **Render** | Hosting de la API en FastAPI con el agente | Free: $0, 512 MB. Se duerme tras **15 min** sin tráfico y tarda **~1 min** en despertar; 750 horas al mes por workspace | **Instancia de 0.5 CPU y 512 MB: $7/mes** (no se duerme) + workspace Hobby $0 | https://render.com/pricing · https://render.com/docs/free |
+| **Anthropic** | API del modelo | No hay plan gratis; la compra mínima de créditos es de $5 | Por uso: ver sección 2 | https://platform.claude.com/docs/en/about-claude/pricing |
+| **GitHub** | Repo, PRs y CI con GitHub Actions | $0 | $0 (repo público: Actions sin costo) | https://github.com/pricing |
+| **Dominio** | — | $0: usamos `cafecito-order-flow.lovable.app` e `itam-bot-api.onrender.com` | $0. Un dominio propio es opcional | — |
+
+**Infra mensual:**
+
+| | Prototipo (hoy) | Producción |
+|---|---|---|
+| Lovable | $0 | $25.00 |
+| Lovable Cloud | $0 | $0 |
+| Render | $0 | $7.00 |
+| **Total USD** | **$0** | **$32.00** |
+| **Total MXN** | **$0** | **$635.95** |
+
+**Por qué pagar Render en producción:** en el plan free la API se duerme a los 15 minutos sin tráfico. El primer alumno que abra el chat después de una clase esperaría cerca de un minuto, justo cuando tiene prisa. Por $7 USD al mes la API siempre está despierta. Para la demo usamos el plan free y abrimos `/health` antes de presentar.
 
 ## 4. Resumen
-| Concepto | Costo |
-|---|---|
-| Desarrollo (único) | |
-| IA mensual | |
-| Infra mensual | |
-| IVA | |
+
+Montos en MXN (FIX 19.8735). El desarrollo se paga una vez; la IA y la infraestructura se pagan cada mes de semestre. Los servicios digitales de proveedores extranjeros también pagan IVA del 16 % en México.
+
+| Concepto | Pesimista | **Base** | Optimista |
+|---|---|---|---|
+| Desarrollo (único, sin IVA) | $67,986.90 | **$67,986.90** | $67,986.90 |
+| IVA del desarrollo (16 %) | $10,877.90 | **$10,877.90** | $10,877.90 |
+| **Desarrollo con IVA (único)** | **$78,864.80** | **$78,864.80** | **$78,864.80** |
+| IA mensual (Sonnet 5.5) | $1,169.95 | **$4,092.35** | $9,745.57 |
+| Infra mensual (producción) | $635.95 | **$635.95** | $635.95 |
+| IVA mensual (16 %) | $288.94 | **$756.53** | $1,661.04 |
+| **Operación mensual con IVA** | **$2,094.85** | **$5,484.83** | **$12,042.56** |
+| Primer año (desarrollo + 10 meses de semestre) | $99,813.30 | **$133,713.12** | $199,290.42 |
+
+Lo que se lleva cada peso al mes en el escenario base: la **IA es el 87 %** de la operación ($4,092.35 de $4,728.30 sin IVA). Por eso las palancas que más importan son las de la sección 2: el tope de gasto, los límites del código y el prompt caching (que bajaría la IA del base a ≈ $2,537 MXN al mes).
