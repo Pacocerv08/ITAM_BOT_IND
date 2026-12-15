@@ -11,7 +11,7 @@ Proyecto final de **Ingeniería de Software — ITAM, otoño 2026**.
 | Integrante | GitHub | Rol |
 |---|---|---|
 | Francisco Cervantes (Paco) | @Pacocerv08 | Tech lead · Agente IA · Frontend |
-| _(nombre)_ | @javiescal21 | Backend · Casos de uso |
+| Javier Escalante | @javiescal21 | Backend · Casos de uso |
 | Federico Romero | @Fedeexpress | QA · DevOps |
 | Jose David Lemarroy Acuña | @davidlem548-jpg | Producto · Costos · Arquitectura |
 
