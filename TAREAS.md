@@ -32,7 +32,7 @@
 | Menú y pedidos, más casos de uso (@javiescal21) | ✅ PRs #5, #6 y #10 |
 | CI, `render.yaml`, pruebas y DevOps (@Fedeexpress) | ✅ PRs #7, #8 y #9. CI en verde |
 | Usuarios por mes, costos y arquitectura (@davidlem548-jpg) | ✅ PRs #12, #13 y #14 (costo operativo y mensajes por hora pico corregidos después) |
-| Frontend de Lovable en `frontend/` (@Pacocerv08) | ⏳ pendiente |
+| App web en Lovable con el chat (@Pacocerv08) | ✅ publicada en https://cafecito-order-flow.lovable.app. Su código vive en Lovable; `frontend/README.md` explica cómo se conecta |
 
 **Prueba de fuego del proyecto:** en la app publicada, escribirle al chat "quiero una torta de milanesa y un café, soy Ana". El bot debe dar el total, confirmar y crear el pedido, y ese pedido debe aparecer en la vista Cocina.
 
