@@ -6,6 +6,10 @@ Bot con IA para pedir comida en la cafetería del ITAM, integrado en la app web 
 
 Proyecto final de **Ingeniería de Software — ITAM, otoño 2026**.
 
+- **App publicada:** https://cafecito-order-flow.lovable.app
+- **Código de la app web (Lovable):** https://github.com/Pacocerv08/cafecito-order-flow
+- **API del bot:** https://itam-bot-api.onrender.com/docs
+
 ## Equipo
 
 | Integrante | GitHub | Rol |
@@ -37,7 +41,7 @@ backend/
     routers/           # Endpoints HTTP (menu, pedidos, chat)
     services/          # Lógica de negocio (menu, pedidos, agente). Menú y pedidos viven en Lovable Cloud
   tests/               # Pruebas con pytest
-frontend/              # App web (hecha en Lovable): menú, carrito, cocina y chat con el bot
+frontend/              # Cómo se conecta la app web. Su código: github.com/Pacocerv08/cafecito-order-flow
 docs/                  # Entregables escritos
 ```
 
