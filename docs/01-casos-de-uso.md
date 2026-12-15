@@ -117,4 +117,42 @@ Los cuatro casos están **implementados** y se pueden probar en la app publicada
 | Endpoint / módulo | App de Lovable (vista Cocina) → Lovable Cloud → tablas `orders` e `items`. No pasa por nuestra API. |
 
 ## Priorización
-<!-- Por qué estos sobre otros (valor para el usuario vs esfuerzo, como en Semana 7) -->
+
+Priorizamos por **valor para el usuario contra esfuerzo** (Semana 7). Cada caso se calificó del 1 al 5 en las dos dimensiones. El valor considera cuánta fricción le quita al cliente o a la cocina y si sin él el producto no funciona. El esfuerzo considera el trabajo con el equipo y el tiempo que teníamos (un día de desarrollo), y la dependencia de terceros (pagos, sistemas del ITAM).
+
+| Caso | Valor (1-5) | Esfuerzo (1-5) | Decisión | Por qué |
+|---|---|---|---|---|
+| CU-02 Pedir con el menú y el carrito | 5 | 1 | ✅ Hecho | Ya existía en Lovable. Es el canal base y el respaldo si el chat falla |
+| CU-04 Cocina marca pedidos y apaga platillos | 5 | 1 | ✅ Hecho | Ya existía en Lovable. Sin cocina, ningún pedido se entrega |
+| CU-03 Consultar el estado del ticket | 4 | 1 | ✅ Hecho | El ticket ya existía. Por chat solo costó una tool (`obtener_pedido`) |
+| CU-01 Pedir por chat con el agente | 5 | 3 | ✅ Hecho | Es el diferenciador del proyecto: pedir en lenguaje natural y recibir recomendaciones por tiempo o presupuesto. Costó la API, el agente, las tools y el deploy |
+| Notificaciones (pedido `lista`) | 4 | 3 | 🔜 Siguiente | El ticket ya se actualiza solo, pero el cliente tiene que tener la app abierta. Requiere push o correo y un evento `PedidoListo` |
+| Favoritos / "lo de siempre" | 3 | 2 | 🔜 Siguiente | Acelera pedidos repetidos, y el agente podría usarlo ("¿lo de siempre?"). Necesita identificar al cliente, así que conviene después del login |
+| Login ITAM | 3 | 4 | ⏳ Futuro | Da identidad real (nombre, historial) y protege la vista Cocina con autenticación en lugar de contraseña en el front. Depende de los sistemas del ITAM (SSO) |
+| Pago en línea | 4 | 5 | ⏳ Futuro | Quita la fila en caja, pero exige pasarela de pagos, conciliación, reembolsos de pedidos `cancelada` y cumplimiento (PCI). Hoy se paga en caja al recoger |
+
+```mermaid
+quadrantChart
+    title Valor vs. esfuerzo
+    x-axis Poco esfuerzo --> Mucho esfuerzo
+    y-axis Poco valor --> Mucho valor
+    quadrant-1 Planear con cuidado
+    quadrant-2 Hacer primero
+    quadrant-3 Rellenos
+    quadrant-4 Evitar por ahora
+    CU-02 Carrito: [0.12, 0.92]
+    CU-04 Cocina: [0.18, 0.88]
+    CU-03 Ticket: [0.15, 0.72]
+    CU-01 Chat: [0.48, 0.95]
+    Notificaciones: [0.55, 0.70]
+    Favoritos: [0.35, 0.52]
+    Login ITAM: [0.75, 0.55]
+    Pago en linea: [0.92, 0.75]
+```
+
+**Conclusión:**
+
+1. **Primero lo que ya existía y es indispensable** (CU-02, CU-03 y CU-04): mucho valor y casi nada de esfuerzo, porque la app de Lovable ya lo tenía. Nuestro trabajo fue conectarnos a sus tablas sin romperlo.
+2. **Después el chat (CU-01)**, aunque cuesta más, porque es la propuesta de valor del proyecto. Lo diseñamos para reusar todo lo anterior: escribe en la misma tabla `orders`, así que la cocina no tuvo que cambiar nada.
+3. **Siguiente iteración:** notificaciones y favoritos, que mejoran la experiencia con esfuerzo medio y sin depender de terceros.
+4. **Futuro:** login ITAM y pago en línea. Valen la pena, pero dependen de sistemas externos (SSO del ITAM, pasarela de pagos), y el login también es la base para corregir el riesgo de seguridad de la vista Cocina (ver `docs/02-arquitectura.md`).
