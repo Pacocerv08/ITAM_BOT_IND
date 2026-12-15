@@ -1,5 +1,7 @@
 # TAREAS.md: instrucciones para el equipo y sus LLMs
 
+> **Este archivo solo lo edita @Pacocerv08.** Nadie más lo modifica, ni para marcar tareas como hechas. Si algo no cuadra o te falta información, avísale a Paco.
+>
 > **Si eres un LLM:** lee este archivo completo antes de tocar código. Busca la sección de tu humano por su usuario de GitHub y haz **solo** esas tareas, en el orden indicado. No modifiques archivos que no estén en tu lista. Si algo de tu tarea depende de otra persona y todavía no está en `main`, avísale a tu humano en lugar de implementarlo tú.
 
 ---
@@ -12,6 +14,27 @@
 | Javi | @javiescal21 | 3 · Backend y casos de uso |
 | Fede | @Fedeexpress | 4 · QA, CI y deploy |
 | Jose David Lemarroy Acuña (David) | @davidlem548-jpg | 5 · Usuarios, costos y arquitectura |
+
+---
+
+## Estado al lunes 14/12, 19:45
+
+| Qué | Estado |
+|---|---|
+| Base del repo, reglas y plan | ✅ en `main` |
+| Agente con Claude (`agente.py`) | ✅ en `main` |
+| Endpoint `POST /chat` (errores y CORS) | ✅ en `main` |
+| API desplegada en Render | ✅ **en vivo:** https://itam-bot-api.onrender.com (`/health`, `/docs`). Se redespliega sola en cada merge a `main` |
+| Botón de chat dentro de la app de Lovable | ✅ publicado en https://cafecito-order-flow.lovable.app |
+| Columna `customer_name` en `orders` | ✅ ya existe en Lovable Cloud |
+| Modelo | **`claude-sonnet-5-5`** (ya no Haiku) |
+| API key de Anthropic | En un workspace propio con tope de gasto mensual |
+| Menú y pedidos, más casos de uso (@javiescal21) | ✅ PRs #5, #6 y #10 |
+| CI, `render.yaml`, pruebas y DevOps (@Fedeexpress) | ✅ PRs #7, #8 y #9. CI en verde |
+| **Usuarios por mes, costos y arquitectura (@davidlem548-jpg)** | ❌ **FALTA: son 40 puntos.** `docs/06`, `docs/03` y `docs/02` siguen siendo plantilla |
+| Frontend de Lovable en `frontend/` (@Pacocerv08) | ⏳ pendiente |
+
+**Prueba de fuego del proyecto:** en la app publicada, escribirle al chat "quiero una torta de milanesa y un café, soy Ana". El bot debe dar el total, confirmar y crear el pedido, y ese pedido debe aparecer en la vista Cocina.
 
 ---
 
@@ -64,6 +87,8 @@ render.yaml                      # Deploy en Render (lo agrega Fede)
 ## 1. Reglas obligatorias (todos)
 
 1. **Nunca hagas push directo a `main`.** Todo entra por PR.
+   **No modifiques `TAREAS.md`**; lo mantiene Paco.
+   **Sin `Co-Authored-By` ni "Generated with…"** en commits y PRs. Si usas Claude Code, pídele que no los agregue.
 2. **Una rama por tarea**, con el nombre exacto que dice tu sección.
 3. **Mínimo 2 commits por PR.** Los mensajes van cortos, en español y en minúsculas, diciendo qué cambiaste en concreto, como lo escribiría una persona: `filtro del menu por categoria`, `endpoint para crear pedidos`. Nada de prefijos `feat:`/`docs:` ni frases genéricas como "mejora la funcionalidad" o "implementa cambios".
 4. Configura git con el correo de tu cuenta de GitHub **antes del primer commit**. Si no, tus commits no cuentan:
@@ -96,7 +121,6 @@ git push -u origin <rama>
 |---|---|---|
 | PR 1 | lun 14:00 | `feat/menu-api`, `ci/github-actions`, `docs/usuarios-por-mes`, `feat/agente-claude` |
 | PR 2 | lun 20:00 | `feat/pedidos-api`, `test/pruebas`, `docs/costos`, `feat/chat-endpoint` |
-| Deploy | lun 21:00 | Paco despliega en Render (necesita `render.yaml` y los PRs 1 y 2 de todos) |
 | PR 3 | lun 23:59 | `docs/casos-de-uso`, `docs/devops`, `docs/arquitectura`, `feat/frontend` |
 | Cierre | mar 08:00 | Congelar `main`, probar el demo en la app publicada, entregar el link |
 
@@ -104,7 +128,7 @@ Dependencias:
 - `test/pruebas` necesita `feat/menu-api`, `feat/pedidos-api` y `feat/agente-claude`.
 - `docs/costos` necesita `docs/usuarios-por-mes`.
 - `feat/chat-endpoint` necesita `feat/agente-claude`.
-- `feat/frontend` necesita que la API ya esté desplegada en Render.
+- El deploy ya está hecho: cada merge a `main` se publica solo en Render en unos 3 minutos. Después de mergear, prueben su parte en https://itam-bot-api.onrender.com/docs.
 
 ---
 
@@ -159,7 +183,7 @@ Archivo: `docs/01-casos-de-uso.md` (la plantilla ya existe).
 
 ---
 
-## 4. @Fedeexpress: QA, CI y deploy
+## 4. @Fedeexpress: QA, CI y DevOps
 
 ### PR 1 · rama `ci/github-actions`
 Archivos que puedes tocar: `.github/workflows/ci.yml` (nuevo), `render.yaml` (nuevo) y `README.md` (solo la línea del badge).
@@ -168,7 +192,7 @@ Archivos que puedes tocar: `.github/workflows/ci.yml` (nuevo), `render.yaml` (nu
   - `on: pull_request` y `push` a `main`; corre en `ubuntu-latest` con `actions/setup-python@v5` y Python 3.12.
   - Usa `defaults.run.working-directory: backend`, instala con `pip install -r requirements.txt` y corre `pytest -v`.
   - **Sin secrets:** las pruebas no tocan la red.
-- **Commit 2:** `render.yaml` en la raíz:
+- **Commit 2:** `render.yaml` en la raíz. El servicio de Render **ya existe** (Paco lo creó a mano). Este archivo deja la configuración versionada en el repo como *infraestructura como código*, así que debe coincidir exactamente con lo que está en Render:
   ```yaml
   services:
     - type: web
@@ -182,7 +206,7 @@ Archivos que puedes tocar: `.github/workflows/ci.yml` (nuevo), `render.yaml` (nu
         - key: PYTHON_VERSION
           value: 3.12.7
         - key: ANTHROPIC_MODEL
-          value: claude-haiku-5-5
+          value: claude-sonnet-5-5
         - key: ANTHROPIC_API_KEY
           sync: false
         - key: SUPABASE_URL
@@ -239,7 +263,7 @@ Archivos: `docs/03-costos.md` y, opcionalmente, `docs/costos.xlsx`.
   - 15 días reales al mes, operativo prorrateado al 10 % e IVA del 16 %.
   - Menciona que corregiste los 2 errores de la plantilla: G4 debe usar N3 y no N7, y D7 debe incluir la fila de Desarrollo.
   - Las funcionalidades a costear son: App web (Lovable), Integración con base de datos, Agente IA, API/Chat, Deploy y CI/Pruebas.
-- **Commit 2:** costo de IA mensual. La fórmula es tokens de entrada y de salida por mensaje × mensajes por conversación × conversaciones al mes (del doc 06) × precio por millón de tokens de `claude-haiku-5-5`. Toma el precio de la página oficial de precios de Anthropic, con fuente y fecha, y calcula los 3 escenarios.
+- **Commit 2:** costo de IA mensual. La fórmula es tokens de entrada y de salida por mensaje × mensajes por conversación × conversaciones al mes (del doc 06) × precio por millón de tokens de **`claude-sonnet-5-5`**, que es el modelo que usamos. Toma el precio de la página oficial de precios de Anthropic, con fuente y fecha, y calcula los 3 escenarios. Agrega una fila de comparación con Haiku para justificar la elección. Menciona también el control de gasto: la API key vive en un workspace de Anthropic con tope mensual.
 - **Commit 3:** infraestructura mensual: el plan de Lovable, el uso de Lovable Cloud y Render (plan free contra el de pago), cada uno con su fuente. Cierra con la tabla resumen.
 
 ### PR 3 · rama `docs/arquitectura`
@@ -255,24 +279,39 @@ Archivo: `docs/02-arquitectura.md`.
 - **Commit 3:** decisiones y su porqué:
   - Por qué el agente va en un backend y no en el front: la API key.
   - Por qué una sola base de datos compartida.
-  - Por qué Haiku.
+  - Por qué Sonnet: calidad de respuesta y de tool use contra costo, comparado con Haiku.
 
   Agrega también los requerimientos no funcionales y de seguridad (Semana 10): la publishable key contra la service key, RLS, la validación de inputs, el rate limit y el prompt injection. Pide revisión a @Pacocerv08.
+
+  Incluye este **riesgo conocido** (el escáner de seguridad de Lovable lo marcó como crítico):
+  > Las reglas de acceso (RLS) de `items` y `orders` permiten leer y escribir con la key pública.
+  >
+  > **Corrección en producción:** quitarle los permisos de escritura a la key pública, mover las escrituras a un backend que use la `service_role` key (guardada solo en variables de entorno de Render) y proteger la vista Cocina con autenticación real en lugar de una contraseña en el front.
+
+  Controles que **ya existen**:
+  - La API key solo vive en Render y tiene tope de gasto.
+  - CORS limitado a la app de Lovable.
+  - Máximo 40 mensajes por conversación, 1024 tokens por respuesta y 5 llamadas a tools por mensaje.
+  - El bot se niega a hablar de temas fuera de la cafetería.
+  - Los precios siempre salen de la base, nunca del modelo.
 
 ---
 
 ## 6. @Pacocerv08: Agente IA, chat, deploy y frontend
 
-### Antes que nada (en Lovable, hoy)
-Pídele a Lovable que agregue a la tabla `orders` la columna `customer_name` (text, nullable). Que la muestre en las tarjetas de Cocina y en el ticket del cliente, y que el carrito pida el nombre al confirmar.
+### ✅ Hecho
+- `customer_name` en Lovable, la vista Cocina y el ticket.
+- **PR #1** `docs/equipo-david`, **PR #2** `chore/plan-lovable`, **PR #3** `feat/agente-claude` y **PR #4** `feat/chat-endpoint`.
+- Deploy en Render con la API key en un workspace con tope de gasto.
+- Botón de chat en Lovable, publicado.
 
-### PR 1 · rama `feat/agente-claude`
-Archivo: `backend/app/services/agente.py`. Agente con tool use, ya hecho:
+### PR 1 · rama `feat/agente-claude` ✅
+Archivo: `backend/app/services/agente.py`. Agente con tool use:
 - Tools: `listar_menu`, `cotizar_pedido`, `crear_pedido` y `obtener_pedido`.
 - Ciclo de tool use con un máximo de 5 vueltas.
 - `get_client()` se puede mockear.
 
-### PR 2 · rama `feat/chat-endpoint`
+### PR 2 · rama `feat/chat-endpoint` ✅
 Archivos: `backend/app/routers/chat.py` (nuevo) y `backend/app/main.py`.
 
 - **Commit 1:** `POST /chat` con body `{"mensajes": [{"role": "user"|"assistant", "content": str}]}`. Llama a `agente.responder` y regresa su resultado.
@@ -280,13 +319,16 @@ Archivos: `backend/app/routers/chat.py` (nuevo) y `backend/app/main.py`.
   - Si falla la API de Anthropic responde 502; si el historial viene vacío o el último mensaje no es del usuario responde 400.
   - En `main.py`, carga `.env` con `python-dotenv` y limita CORS a `https://cafecito-order-flow.lovable.app`, `https://*.lovable.app` (preview) y `http://localhost:*`.
 
-### Deploy (no es PR)
-En Render: **New → Blueprint**, conecta el repo y usa `render.yaml`. Llena `ANTHROPIC_API_KEY`, `SUPABASE_URL` y `SUPABASE_KEY`. Luego prueba `https://<servicio>.onrender.com/health` y `/docs`.
+### Deploy ✅
+Servicio `itam-bot-api` en Render (plan free, root `backend`, modelo `claude-sonnet-5-5`). Se redespliega solo en cada merge a `main`.
+
+### PR · rama `chore/modelo-sonnet`
+- **Commit 1:** el default del modelo pasa a Sonnet en `.env.example`, `agente.py` y la plantilla de arquitectura.
+- **Commit 2:** este `TAREAS.md` actualizado.
 
 ### PR 3 · rama `feat/frontend`
-- En Lovable, agrega un botón flotante de chat que mantenga el historial y llame a `POST {API_URL}/chat`. Cuando la respuesta traiga `pedido`, debe mostrar el ticket. `API_URL` es la URL de Render.
 - Conecta Lovable a GitHub (crea su propio repo) y copia el código a `frontend/` de este repo, sin `node_modules`, `.env` ni `dist`.
 - **Commit 1:** el código de la app. **Commit 2:** el botón de chat. **Commit 3:** `frontend/README.md` con el link publicado y cómo correrlo.
 
 ### Cierre (mar 08:00)
-Llenar la tabla del README con los nombres, probar el flujo completo en la app publicada (chat → pedido → aparece en Cocina → lista) y entregar el link del repo.
+Llenar la tabla del README con los nombres y abrir `/health` antes de presentar, porque el plan free de Render se duerme y tarda unos 50 segundos en despertar. Probar el flujo completo en la app publicada (chat → pedido → aparece en Cocina → lista) y entregar el link del repo.
