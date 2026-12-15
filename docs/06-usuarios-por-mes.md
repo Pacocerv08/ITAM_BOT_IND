@@ -45,13 +45,57 @@ La app ofrece dos caminos para pedir: el **carrito** (CU-02) y el **chat con el 
 Fuente de las proporciones de adopción: Rogers, E. M. (2003). *Diffusion of Innovations* (5.ª ed.). Free Press. Categorías de adoptadores: innovadores 2.5 %, adoptadores tempranos 13.5 %, mayoría temprana 34 %, mayoría tardía 34 % y rezagados 16 %.
 
 ## Cálculo
-<!-- usuarios activos mensuales (MAU), pedidos/mes, conversaciones/mes, mensajes por conversación → esto alimenta el costo de IA en 03-costos.md -->
 
-| Escenario | Adopción | MAU | Pedidos/mes | Conversaciones/mes |
-|---|---|---|---|---|
-| Pesimista | | | | |
-| Base | | | | |
-| Optimista | | | | |
+Fórmulas (los números redondean a personas o pedidos enteros):
+
+- **Compradores al mes** = 7,430 × 60 % = **4,458** (igual en los 3 escenarios)
+- **MAU** (usuarios activos mensuales de la app) = compradores × adopción de la app
+- **Pedidos/mes** = MAU × 8
+- **Pedidos por chat/mes** = pedidos/mes × % por chat
+- **Conversaciones/mes** = pedidos por chat × 1.25
+- **Mensajes al mes** = conversaciones × 4 mensajes por conversación. Es el número de llamadas a `POST /chat`
+
+| Escenario | Adopción de la app | % por chat | MAU | Pedidos/mes | Pedidos por chat/mes | Conversaciones/mes | Mensajes promedio por conversación | Mensajes al mes |
+|---|---|---|---|---|---|---|---|---|
+| Pesimista | 15 % | 20 % | 669 | 5,352 | 1,070 | 1,338 | 4 | 5,352 |
+| **Base** | 30 % | 35 % | **1,337** | **10,696** | **3,744** | **4,680** | **4** | **18,720** |
+| Optimista | 50 % | 50 % | 2,229 | 17,832 | 8,916 | 11,145 | 4 | 44,580 |
+
+Las columnas **Conversaciones/mes** y **Mensajes promedio por conversación** son las que usa el costo de IA en [03-costos.md](03-costos.md).
+
+**Revisión de cordura:**
+
+- En el escenario base salen unos **535 pedidos de la app por día hábil** (10,696 / 20) y unos **187 por chat** (3,744 / 20). Si casi todos caen en las 3 horas de comida, son unos 60 mensajes a `POST /chat` por hora pico. La API en Render los aguanta sin problema: el cuello de botella es la latencia de Anthropic, no el servidor.
+- Los 4,458 compradores hacen en total unos 1,780 pedidos al día (con o sin app). Con 50 % de adopción en el optimista, la app se queda con la mitad de esos pedidos. Más que eso exigiría que la cocina cambie su operación, así que lo tomamos como techo razonable.
 
 ## Métricas para validar el estimado
-<!-- HEART (Semana 10) y métricas de negocio (Semana 11): activation rate, retención, churn -->
+
+Los supuestos marcados como "estimado del equipo" se validan en el primer mes de uso real. Usamos el marco **HEART** (Semana 10) para la experiencia y las métricas de negocio de la Semana 11 para el crecimiento.
+
+### HEART
+
+| Dimensión | Objetivo (Goal) | Señal (Signal) | Métrica (Metric) | De dónde sale |
+|---|---|---|---|---|
+| **Happiness** | Que pedir por chat se sienta más fácil que hacer fila | El usuario califica la conversación al final | CSAT: % de 👍 en "¿Te ayudó el asistente?" (meta ≥ 80 %) | Nuevo botón al cerrar el chat |
+| **Engagement** | Que la app se use en el día a día | Pedidos por usuario | Pedidos por MAU al mes (supuesto S7: 8) y mensajes por conversación (supuesto S10: 4) | Tabla `orders` y logs de `POST /chat` |
+| **Adoption** | Que los compradores prueben la app y el chat | Primer pedido de un usuario nuevo | MAU / compradores (supuesto: 15-50 %) y % de pedidos por chat (supuesto: 20-50 %) | Tabla `orders` (campo de canal, ver abajo) |
+| **Retention** | Que regresen la semana siguiente | Usuario con pedidos en 2 semanas seguidas | % de usuarios de la semana *n* que vuelven a pedir en la semana *n+1* | Tabla `orders` |
+| **Task success** | Que el chat termine en un pedido correcto | Conversación con `pedido` no nulo en la respuesta | % de conversaciones que terminan en pedido (supuesto S9: 80 %), % de pedidos cancelados por cocina y tiempo de la primera pregunta al pedido creado | Respuesta de `POST /chat` y estado en `orders` |
+
+### Métricas de negocio
+
+| Métrica | Definición | Meta inicial | Qué supuesto valida |
+|---|---|---|---|
+| **Activation rate** | Usuarios nuevos que crean su primer pedido en los primeros 7 días ÷ usuarios nuevos que abrieron la app | ≥ 40 % | S7 y la adopción de la app |
+| **Retención a 30 días** | Usuarios que pidieron en el mes *m* y vuelven a pedir en el mes *m+1* ÷ usuarios del mes *m* | ≥ 60 % | Que el MAU no se desinfle después de la novedad |
+| **Churn mensual** | 1 − retención a 30 días: usuarios del mes *m* que no piden en *m+1* | ≤ 40 % | Lo mismo, visto como pérdida |
+| **% de pedidos por chat** | Pedidos con canal `chat` ÷ pedidos totales de la app | 20-50 % según escenario | La adopción del chat contra el carrito |
+| **Costo de IA por pedido por chat** | Gasto del mes en Anthropic ÷ pedidos por chat | ≈ $0.055 USD (ver 03-costos.md) | S9 y S10: si sube, hay más mensajes o más conversaciones sin pedido de lo supuesto |
+
+### Lo que falta para medirlas
+
+- **Un identificador de usuario.** Hoy `orders` solo guarda `customer_name`, que no es único ("Ana"). Para retención y churn se necesita un id estable. Mientras llega el login ITAM (está en el futuro, ver priorización en [01-casos-de-uso.md](01-casos-de-uso.md)), se puede guardar un id anónimo en el `localStorage` del navegador y mandarlo con cada pedido.
+- **El canal del pedido.** Un campo `channel` (`'chat'` o `'carrito'`) en `orders` para separar los dos caminos. Hoy se puede aproximar porque los pedidos por chat los crea la API.
+- **Logs de conversación.** Registrar en `POST /chat` cuántos mensajes tuvo la conversación, si terminó en pedido y los tokens de `response.usage`. Con eso se validan S9 y S10, y el costo real de IA.
+
+**Regla de decisión:** si al cierre del primer mes el MAU real queda por debajo del escenario pesimista (669), se revisan los supuestos S6 y S7 antes de invertir en las funcionalidades futuras.
