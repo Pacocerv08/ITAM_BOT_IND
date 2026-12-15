@@ -20,7 +20,7 @@ flowchart LR
 -->
 
 ## Decisiones y por qué
-<!-- Por qué capas en el prototipo, por qué migrar a microservicios+eventos al escalar, por qué Haiku (costo/latencia) -->
+<!-- Por qué capas en el prototipo, por qué migrar a microservicios+eventos al escalar, por qué Sonnet (calidad de respuesta vs costo) -->
 
 ## Requerimientos no funcionales y seguridad
 <!-- Semana 10: API key en secretos, TLS, validación de inputs, límite de tokens/rate limit, prompt injection -->
