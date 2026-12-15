@@ -10,7 +10,7 @@ import os
 
 from app.services import menu, pedidos
 
-MODELO_DEFAULT = "claude-haiku-5-5"
+MODELO_DEFAULT = "claude-sonnet-5-5"
 MAX_TOKENS = 1024
 MAX_VUELTAS = 5
 
