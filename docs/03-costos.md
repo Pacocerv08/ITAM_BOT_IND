@@ -73,7 +73,7 @@ Diseño no participa en Integración con base de datos, Deploy ni CI/Pruebas, po
 | Diseño | 10.50 | $13,017.20 |
 | Dev | 24.70 | $27,634.36 |
 | Senior Dev | 15.60 | $17,114.76 |
-| **Total (fila D7 corregida, incluye Dev)** | | **$65,516.90** |
+| **Total de roles (incluye la fila de Dev)** | **63.05** | **$65,516.90** |
 
 ### Costo operativo
 
@@ -85,19 +85,19 @@ Diseño no participa en Integración con base de datos, Deploy ni CI/Pruebas, po
 | Licencias y herramientas (Lovable Pro y otras) | $2,000 | Lovable Pro: $25 USD ≈ $497 MXN; ver sección 3 |
 | **Operativo mensual** | **$20,000** | |
 
-Duración del proyecto = la ruta más larga, que es la del Dev: **24.70 días reales**.
+Días del proyecto = **fila D7 corregida**: la suma de los días reales de los 4 roles = 12.25 + 10.50 + 24.70 + 15.60 = **63.05 días**.
 
-Costo operativo = ($20,000 / 20) × 24.70 días × 10 % = **$2,470.00**
+Costo operativo = ($20,000 / 20) × 63.05 días × 10 % = **$6,305.00**
 
 ### Total de desarrollo
 
 | Concepto | Costo |
 |---|---|
 | Roles | $65,516.90 |
-| Operativo prorrateado (10 %) | $2,470.00 |
-| **Subtotal** | **$67,986.90** |
-| IVA (16 %) | $10,877.90 |
-| **Total de desarrollo con IVA** | **$78,864.80** |
+| Operativo prorrateado (10 %) | $6,305.00 |
+| **Subtotal** | **$71,821.90** |
+| IVA (16 %) | $11,491.50 |
+| **Total de desarrollo con IVA** | **$83,313.40** |
 
 ## 2. Costo de IA (obligatorio, porque usamos Anthropic)
 
@@ -200,13 +200,13 @@ Montos en MXN (FIX 19.8735). El desarrollo se paga una vez; la IA y la infraestr
 
 | Concepto | Pesimista | **Base** | Optimista |
 |---|---|---|---|
-| Desarrollo (único, sin IVA) | $67,986.90 | **$67,986.90** | $67,986.90 |
-| IVA del desarrollo (16 %) | $10,877.90 | **$10,877.90** | $10,877.90 |
-| **Desarrollo con IVA (único)** | **$78,864.80** | **$78,864.80** | **$78,864.80** |
+| Desarrollo (único, sin IVA) | $71,821.90 | **$71,821.90** | $71,821.90 |
+| IVA del desarrollo (16 %) | $11,491.50 | **$11,491.50** | $11,491.50 |
+| **Desarrollo con IVA (único)** | **$83,313.40** | **$83,313.40** | **$83,313.40** |
 | IA mensual (Sonnet 5.5) | $1,169.95 | **$4,092.35** | $9,745.57 |
 | Infra mensual (producción) | $635.95 | **$635.95** | $635.95 |
 | IVA mensual (16 %) | $288.94 | **$756.53** | $1,661.04 |
 | **Operación mensual con IVA** | **$2,094.85** | **$5,484.83** | **$12,042.56** |
-| Primer año (desarrollo + 10 meses de semestre) | $99,813.30 | **$133,713.12** | $199,290.42 |
+| Primer año (desarrollo + 10 meses de semestre) | $104,261.90 | **$138,161.70** | $203,739.00 |
 
 Lo que se lleva cada peso al mes en el escenario base: la **IA es el 87 %** de la operación ($4,092.35 de $4,728.30 sin IVA). Por eso las palancas que más importan son las de la sección 2: el tope de gasto, los límites del código y el prompt caching (que bajaría la IA del base a ≈ $2,537 MXN al mes).

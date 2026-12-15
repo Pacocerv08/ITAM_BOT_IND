@@ -65,7 +65,7 @@ Las columnas **Conversaciones/mes** y **Mensajes promedio por conversación** so
 
 **Revisión de cordura:**
 
-- En el escenario base salen unos **535 pedidos de la app por día hábil** (10,696 / 20) y unos **187 por chat** (3,744 / 20). Si casi todos caen en las 3 horas de comida, son unos 60 mensajes a `POST /chat` por hora pico. La API en Render los aguanta sin problema: el cuello de botella es la latencia de Anthropic, no el servidor.
+- En el escenario base salen unos **535 pedidos de la app por día hábil** (10,696 / 20) y unos **187 por chat** (3,744 / 20). Si casi todos caen en las 3 horas de comida, son unos 60 pedidos por chat por hora pico, que equivalen a unos **310 mensajes** a `POST /chat` por hora (18,720 mensajes / 20 días / 3 horas). La API en Render los aguanta sin problema: el cuello de botella es la latencia de Anthropic, no el servidor.
 - Los 4,458 compradores hacen en total unos 1,780 pedidos al día (con o sin app). Con 50 % de adopción en el optimista, la app se queda con la mitad de esos pedidos. Más que eso exigiría que la cocina cambie su operación, así que lo tomamos como techo razonable.
 
 ## Métricas para validar el estimado
