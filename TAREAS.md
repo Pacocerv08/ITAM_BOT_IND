@@ -11,13 +11,13 @@
 | Integrante | GitHub | Sección |
 |---|---|---|
 | Francisco Cervantes (Paco) | @Pacocerv08 | 6 · Agente, chat, deploy y frontend |
-| Javi | @javiescal21 | 3 · Backend y casos de uso |
-| Fede | @Fedeexpress | 4 · QA, CI y deploy |
+| Javier Escalante (Javi) | @javiescal21 | 3 · Backend y casos de uso |
+| Federico Romero (Fede) | @Fedeexpress | 4 · QA, CI y deploy |
 | Jose David Lemarroy Acuña (David) | @davidlem548-jpg | 5 · Usuarios, costos y arquitectura |
 
 ---
 
-## Estado al lunes 14/12, 19:45
+## Estado al lunes 14/12, 20:45
 
 | Qué | Estado |
 |---|---|
@@ -31,7 +31,7 @@
 | API key de Anthropic | En un workspace propio con tope de gasto mensual |
 | Menú y pedidos, más casos de uso (@javiescal21) | ✅ PRs #5, #6 y #10 |
 | CI, `render.yaml`, pruebas y DevOps (@Fedeexpress) | ✅ PRs #7, #8 y #9. CI en verde |
-| **Usuarios por mes, costos y arquitectura (@davidlem548-jpg)** | ❌ **FALTA: son 40 puntos.** `docs/06`, `docs/03` y `docs/02` siguen siendo plantilla |
+| Usuarios por mes, costos y arquitectura (@davidlem548-jpg) | ✅ PRs #12, #13 y #14 (costo operativo y mensajes por hora pico corregidos después) |
 | Frontend de Lovable en `frontend/` (@Pacocerv08) | ⏳ pendiente |
 
 **Prueba de fuego del proyecto:** en la app publicada, escribirle al chat "quiero una torta de milanesa y un café, soy Ana". El bot debe dar el total, confirmar y crear el pedido, y ese pedido debe aparecer en la vista Cocina.
