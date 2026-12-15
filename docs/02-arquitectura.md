@@ -100,7 +100,95 @@ sequenceDiagram
 Es una **arquitectura en capas** dentro de la API: `routers/` (HTTP y validación) → `services/` (reglas de negocio: precios, totales, validar disponibilidad) → acceso a datos (`_fetch_items`, `_insert_order`, `_fetch_order`). El agente es un servicio más que **usa** a los otros; no tiene acceso directo a la base. Esa separación permite que las pruebas reemplacen la capa de datos y el cliente de Anthropic sin tocar la red (ver [04-pruebas.md](04-pruebas.md)).
 
 ## Arquitectura objetivo (producción)
-<!-- Microservicios + eventos (la que hicimos en noviembre): Bot/API Gateway, Menú, Pedidos, Pagos, Usuarios, Notificaciones, Cocina; bus de eventos (PedidoConfirmado, PedidoListo...) -->
+
+Cuando el bot crezca a todas las cafeterías del campus, con pago en línea, login ITAM y notificaciones (lo que quedó para el futuro en [01-casos-de-uso.md](01-casos-de-uso.md)), la API única se separa en **microservicios que se comunican por eventos**. Es la arquitectura que diseñamos en noviembre, ajustada a lo que ya construimos.
+
+| Servicio | Responsabilidad | Datos propios | Publica | Escucha |
+|---|---|---|---|---|
+| **API Gateway** | Punto de entrada único: autenticación, rate limit, CORS y ruteo | — | — | — |
+| **Menú** | Platillos, precios, categorías y disponibilidad | `items` | `PlatilloAgotado` | `PedidoCreado` (para descontar inventario) |
+| **Pedidos** | Cotizar, crear pedidos y su ciclo de vida (`pendiente` → `lista` / `cancelada`) | `orders` | `PedidoCreado`, `PedidoListo`, `PedidoCancelado` | `PagoAprobado` |
+| **Pagos** | Cobro en línea con una pasarela externa | `payments` | `PagoAprobado`, `PagoRechazado` | `PedidoCreado` |
+| **Usuarios** | Login con la cuenta ITAM, perfil y favoritos | `users` | `UsuarioRegistrado` | — |
+| **Notificaciones** | Avisar al alumno por push o correo | `notifications` | — | `PedidoListo`, `PedidoCancelado`, `PagoRechazado` |
+| **Agente** | El chat: modelo de Anthropic con tool use. Sus tools llaman a las APIs de Menú y Pedidos, nunca a sus bases | historial de conversaciones | — | `PlatilloAgotado` (para no ofrecerlo) |
+| **Cocina** (front) | La vista Cocina de hoy, consumiendo Pedidos y Menú | — | — | `PedidoCreado` (para mostrarlo en tiempo real) |
+
+```mermaid
+flowchart LR
+    app["App web<br/>Cliente y Cocina"]
+    gw["API Gateway<br/>auth · rate limit · CORS"]
+
+    subgraph servicios["Microservicios"]
+        menu["Menú"]
+        pedidos["Pedidos"]
+        pagos["Pagos"]
+        usuarios["Usuarios"]
+        notif["Notificaciones"]
+        agente["Agente"]
+    end
+
+    bus{{"Bus de eventos<br/>PedidoCreado · PedidoListo<br/>PedidoCancelado · PagoAprobado<br/>PlatilloAgotado"}}
+
+    dbm[("BD Menú")]
+    dbp[("BD Pedidos")]
+    dbpa[("BD Pagos")]
+    dbu[("BD Usuarios")]
+    anth(["API de Anthropic"])
+    pasarela(["Pasarela de pago"])
+    sso(["Login ITAM"])
+
+    app --> gw
+    gw --> menu & pedidos & pagos & usuarios & agente
+    agente -->|"tools por HTTP"| menu
+    agente -->|"tools por HTTP"| pedidos
+    agente --> anth
+    pagos --> pasarela
+    usuarios --> sso
+
+    menu --- dbm
+    pedidos --- dbp
+    pagos --- dbpa
+    usuarios --- dbu
+
+    pedidos -.->|"PedidoCreado · PedidoListo"| bus
+    pagos -.->|"PagoAprobado"| bus
+    menu -.->|"PlatilloAgotado"| bus
+    bus -.-> notif
+    bus -.-> pedidos
+    bus -.-> menu
+    bus -.-> agente
+```
+
+### Los dos eventos principales
+
+**`PedidoCreado`.** Lo publica Pedidos cuando se registra un pedido, sin importar si vino del chat o del carrito.
+
+```json
+{"evento": "PedidoCreado", "pedido_id": "128", "usuario_id": "u_123",
+ "lines": [{"item_id": 1, "name": "Torta de milanesa", "price": 65, "qty": 1},
+           {"item_id": 7, "name": "Café", "price": 20, "qty": 1}],
+ "total": 85, "canal": "chat", "ts": "2026-12-15T13:05:00-06:00"}
+```
+
+- **Pagos** inicia el cobro si el usuario eligió pago en línea.
+- **Menú** descuenta inventario y, si un platillo se acaba, publica `PlatilloAgotado`.
+- **Cocina** lo muestra en tiempo real.
+
+**`PedidoListo`.** Lo publica Pedidos cuando la cocina marca el pedido como `lista`.
+
+```json
+{"evento": "PedidoListo", "pedido_id": "128", "usuario_id": "u_123", "ts": "2026-12-15T13:14:00-06:00"}
+```
+
+- **Notificaciones** le avisa al alumno que ya puede recogerlo, en lugar de que tenga que estar viendo el ticket.
+
+### Cómo se llega desde el prototipo
+
+1. **Ya está:** la lógica de negocio separada por dominio en `services/menu.py` y `services/pedidos.py`, y el agente usando esas funciones como tools. Cada módulo es el embrión de un microservicio.
+2. Sacar las escrituras de la app al backend (ver el riesgo de RLS abajo). Así toda escritura pasa por el servicio de Pedidos y se puede publicar `PedidoCreado`.
+3. Agregar el bus de eventos (por ejemplo, Supabase Realtime o una cola administrada) y el servicio de Notificaciones, que es el que más valor agrega con menos riesgo.
+4. Separar Menú y Pedidos en servicios propios cuando haya más de una cafetería o el equipo crezca a más de un squad.
 
 ## Decisiones y por qué
 <!-- Por qué capas en el prototipo, por qué migrar a microservicios+eventos al escalar, por qué Sonnet (calidad de respuesta vs costo) -->
