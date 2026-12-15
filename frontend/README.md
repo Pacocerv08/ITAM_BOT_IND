@@ -1,6 +1,6 @@
 # Frontend
 
-La app web de la cafetería está hecha en **Lovable** y su código vive en Lovable, no en esta carpeta.
+La app web de la cafetería está hecha en **Lovable**. Su código está en un repo aparte que Lovable sincroniza solo: **https://github.com/Pacocerv08/cafecito-order-flow**.
 
 - **App publicada:** https://cafecito-order-flow.lovable.app
 - **Vista Cliente:** menú, carrito, "Confirmar pedido", ticket que se actualiza solo y el botón del asistente (chat con el bot).
